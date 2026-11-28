@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineNova | Streaming de Cine Independiente y Estrenos</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            950: '#07080c',
+                            900: '#0d0f17',
+                            800: '#151926',
+                            700: '#1f2538',
+                            accent: '#e50914',
+                            accentHover: '#ff1e29',
+                            gold: '#f59e0b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos personalizados para scrollbars y animaciones sutiles */
+        body {
+            background-color: #07080c;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+
+        /* Ocultar barra de desplazamiento en carruseles horizontales manteniendo funcionalidad */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Efecto de vidrio esmerilado */
+        .glass-nav {
+            background: rgba(7, 8, 12, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        /* Gradientes cinematográficos para el Hero */
+        .hero-vignette {
+            background: linear-gradient(90deg, #07080c 0%, rgba(7, 8, 12, 0.88) 42%, rgba(7, 8, 12, 0.15) 100%),
+                        linear-gradient(0deg, #07080c 0%, rgba(7, 8, 12, 0) 45%);
+        }
+
+        @media (max-width: 768px) {
+            .hero-vignette {
+                background: linear-gradient(0deg, #07080c 12%, rgba(7, 8, 12, 0.85) 55%, rgba(7, 8, 12, 0.35) 100%);
+            }
+        }
+
+        /* Animación de tarjetas */
+        .movie-card {
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+        }
+        .movie-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.85), 0 0 20px rgba(229, 9, 20, 0.2);
+        }
+
+        /* Brillo animado en botón Premium */
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        .btn-premium-glow {
+            background: linear-gradient(90deg, #d97706, #fbbf24, #d97706);
+            background-size: 200% auto;
+            animation: shimmer 3.5s linear infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-accent selection:text-white">
+
+    <!-- ==================== BARRA DE NAVEGACIÓN SUPERIOR ==================== -->
+    <header class="fixed top-0 inset-x-0 z-40 glass-nav transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20 gap-3">
+                
+                <!-- Logo y navegación principal -->
+                <div class="flex items-center gap-6 lg:gap-8">
+                    <a href="#" onclick="resetFilters(); return false;" class="flex items-center gap-2.5 group focus:outline-none">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-accent to-rose-700 flex items-center justify-center shadow-lg shadow-brand-accent/30 group-hover:scale-105 transition-transform">
+                            <i class="fa-solid fa-play text-white text-sm ml-0.5"></i>
+                        </div>
+                        <span class="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-white">
+                            Cine<span class="text-brand-accent">Nova</span>
+                        </span>
+                    </a>
+
+                    <!-- Enlaces rápidos Desktop -->
+                    <nav class="hidden md:flex items-center gap-5 text-sm font-medium">
+                        <button onclick="setViewMode('catalog')" id="nav-catalog" class="text-white hover:text-brand-accent transition-colors py-1 border-b-2 border-brand-accent">
+                            Explorar
+                        </button>
+                        <button onclick="setViewMode('mylist')" id="nav-mylist" class="text-gray-400 hover:text-white transition-colors py-1 border-b-2 border-transparent flex items-center gap-1.5">
+                            <span>Mi Lista</span>
+                            <span id="mylist-badge" class="bg-brand-700 text-gray-200 text-xs px-2 py-0.5 rounded-full font-semibold">0</span>
+                        </button>
+                        <button onclick="openMonetizationInfo()" class="text-gray-400 hover:text-amber-400 transition-colors py-1 border-b-2 border-transparent flex items-center gap-1.5">
+                            <i class="fa-solid fa-coins text-amber-400 text-xs"></i>
+                            <span>Panel Creador / Ingresos</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Buscador en tiempo real y Botón de Suscripción -->
+                <div class="flex items-center gap-2.5 sm:gap-4 flex-1 sm:flex-initial justify-end">
+                    <!-- Input Buscador -->
+                    <div class="relative w-full max-w-[180px] sm:max-w-xs">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs sm:text-sm pointer-events-none"></i>
+                        <input 
+                            type="text" 
+                            id="search-input" 
+                            placeholder="Buscar película..." 
+                            aria-label="Buscar películas"
+                            class="w-full bg-brand-800/90 border border-white/10 focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/25 rounded-full pl-9 pr-8 py-2 text-xs sm:text-sm text-white placeholder-gray-400 outline-none transition-all"
+                        >
+                        <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-1">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    </div>
+
+                    <!-- Botón Estado Cuenta / Suscripción -->
+                    <button id="account-btn" onclick="openSubscriptionModal()" class="shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-bold text-gray-950 btn-premium-glow shadow-lg shadow-amber-500/20 hover:opacity-95 transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-crown text-xs"></i>
+                        <span id="account-btn-text">Hazte Premium</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra secundaria: Filtros de Género y navegación móvil -->
+            <div class="flex items-center justify-between py-2.5 border-t border-white/5 gap-3 overflow-x-auto no-scrollbar">
+                <div id="genre-filters" class="flex items-center gap-2">
+                    <!-- Generado dinámicamente por JS -->
+                </div>
+
+                <!-- Acceso móvil a Mi Lista e Ingresos -->
+                <div class="flex md:hidden items-center gap-2 shrink-0 pl-2 border-l border-white/10">
+                    <button onclick="setViewMode('mylist')" class="px-3 py-1.5 rounded-full bg-brand-800 text-xs font-medium text-gray-200 flex items-center gap-1.5">
+                        <i class="fa-solid fa-bookmark text-brand-accent"></i>
+                        <span>Lista (<span id="mylist-badge-mobile">0</span>)</span>
+                    </button>
+                    <button onclick="openMonetizationInfo()" class="px-3 py-1.5 rounded-full bg-brand-800 text-xs font-medium text-amber-400 flex items-center gap-1">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>Ganancias</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+    <main class="pt-28 sm:pt-32 pb-20">
+
+        <!-- BANNER PRINCIPAL (HERO) -->
+        <section id="hero-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
+            <div class="relative rounded-3xl overflow-hidden bg-brand-900 border border-white/10 shadow-2xl min-h-[430px] sm:min-h-[490px] flex items-end md:items-center">
+                
+                <!-- Arte visual cinematográfico SVG + Gradientes para el Hero -->
+                <div class="absolute inset-0 pointer-events-none overflow-hidden">
+                    <svg class="w-full h-full object-cover" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <radialGradient id="heroGlow1" cx="75%" cy="35%" r="55%">
+                                <stop offset="0%" stop-color="#e50914" stop-opacity="0.45"/>
+                                <stop offset="50%" stop-color="#4f46e5" stop-opacity="0.22"/>
+                                <stop offset="100%" stop-color="#07080c" stop-opacity="0"/>
+                            </radialGradient>
+                            <linearGradient id="cyberGrid" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.18"/>
+                                <stop offset="100%" stop-color="#07080c" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="1200" height="600" fill="#0b0e17"/>
+                        <rect width="1200" height="600" fill="url(#heroGlow1)"/>
+                        <!-- Planeta / Horizonte Sci-Fi -->
+                        <circle cx="880" cy="240" r="190" fill="#111827" stroke="#ef4444" stroke-opacity="0.35" stroke-width="2"/>
+                        <circle cx="880" cy="240" r="235" fill="none" stroke="#38bdf8" stroke-opacity="0.15" stroke-width="1" stroke-dasharray="8 12"/>
+                        <ellipse cx="880" cy="245" rx="310" ry="52" fill="none" stroke="#f59e0b" stroke-opacity="0.3" stroke-width="3" transform="rotate(-14 880 245)"/>
+                        <!-- Silueta arquitectónica futurista -->
+                        <path d="M580 600 L640 340 L670 340 L710 600 Z" fill="#090c14"/>
+                        <path d="M740 600 L805 260 L845 260 L890 600 Z" fill="#070910"/>
+                        <path d="M930 600 L995 310 L1035 310 L1090 600 Z" fill="#0b0f19"/>
+                        <!-- Partículas de luz -->
+                        <circle cx="720" cy="140" r="2.5" fill="#fff" opacity="0.8"/>
+                        <circle cx="1040" cy="120" r="2" fill="#fbbf24" opacity="0.9"/>
+                        <circle cx="650" cy="220" r="1.5" fill="#38bdf8" opacity="0.7"/>
+                        <circle cx="1110" cy="340" r="3" fill="#ef4444" opacity="0.7"/>
+                    </svg>
+                    <div class="absolute inset-0 hero-vignette"></div>
+                </div>
+
+                <!-- Información de la película destacada -->
+                <div class="relative z-10 p-6 sm:p-10 lg:p-14 max-w-2xl space-y-4 sm:space-y-5">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="px-2.5 py-1 rounded-md bg-brand-accent text-white text-[11px] font-extrabold uppercase tracking-wider shadow-md">
+                            Estreno Destacado
+                        </span>
+                        <span class="px-2.5 py-1 rounded-md bg-white/10 backdrop-blur-md border border-white/15 text-gray-200 text-xs font-semibold">
+                            4K Ultra HD
+                        </span>
+                        <span class="px-2.5 py-1 rounded-md bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+                            Gratis con Anuncios
+                        </span>
+                        <span class="text-amber-400 text-xs font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-star"></i> 4.9 (2.4k)
+                        </span>
+                    </div>
+
+                    <h1 id="hero-title" class="font-display text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
+                        Tears of Steel: Crónicas de Ámsterdam
+                    </h1>
+
+                    <p id="hero-synopsis" class="text-gray-300 text-sm sm:text-base leading-relaxed line-clamp-3">
+                        En un futuro distópico dominado por máquinas biomecánicas, un grupo de guerreros y científicos se reúne en la antigua iglesia de Oude Kerk para recrear un evento clave del pasado y salvar a la humanidad.
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-gray-400 pt-1">
+                        <span>2024</span>
+                        <span>•</span>
+                        <span>Ciencia Ficción / Acción</span>
+                        <span>•</span>
+                        <span>12 min (Corto Oficial Blender)</span>
+                        <span>•</span>
+                        <span class="border border-gray-600 px-1.5 py-0.5 rounded text-xs">13+</span>
+                    </div>
+
+                    <!-- Botones de acción -->
+                    <div class="flex flex-wrap items-center gap-3 pt-2">
+                        <button onclick="playMovieById('tears-of-steel')" class="px-6 py-3.5 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-white font-bold text-sm sm:text-base shadow-lg shadow-brand-accent/35 transition-all flex items-center gap-2.5 active:scale-95">
+                            <i class="fa-solid fa-play"></i>
+                            <span>Ver ahora</span>
+                        </button>
+
+                        <button id="hero-mylist-btn" onclick="toggleMyList('tears-of-steel')" class="px-5 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 text-white font-semibold text-sm sm:text-base transition-all flex items-center gap-2 active:scale-95">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Mi lista</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BANNER INFORMATIVO DE MONETIZACIÓN (SIMULACIÓN ADSENSE / PATROCINIO) -->
+        <section id="top-ad-banner" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
+            <div class="rounded-2xl bg-gradient-to-r from-brand-800 via-brand-900 to-brand-800 border border-white/10 p-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5 text-center sm:text-left">
+                    <span class="px-2 py-0.5 rounded bg-gray-700 text-gray-300 text-[10px] font-bold uppercase tracking-widest shrink-0">
+                        Espacio Publicitario
+                    </span>
+                    <p class="text-xs sm:text-sm text-gray-300">
+                        <strong class="text-white">¿Quieres ver todo el catálogo en 4K sin cortes ni banners?</strong> Prueba el modo Premium simulado con un clic.
+                    </p>
+                </div>
+                <button onclick="openSubscriptionModal()" class="shrink-0 px-4 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold transition-colors">
+                    Quitar anuncios →
+                </button>
+            </div>
+        </section>
+
+        <!-- CONTENEDOR DINÁMICO DEL CATÁLOGO / RESULTADOS DE BÚSQUEDA / MI LISTA -->
+        <div id="catalog-container" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+            <!-- Las filas de categorías se renderizan aquí mediante JavaScript -->
+        </div>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="border-t border-white/10 bg-brand-900/70 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-2.5">
+                <div class="w-7 h-7 rounded-lg bg-brand-accent flex items-center justify-center">
+                    <i class="fa-solid fa-play text-white text-xs"></i>
+                </div>
+                <span class="font-display font-bold text-lg text-white">CineNova</span>
+                <span class="text-xs text-gray-500 ml-2">Plataforma OTT Demo • Videos Creative Commons</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-gray-400">
+                <button onclick="openMonetizationInfo()" class="hover:text-white transition-colors">Cómo funciona la monetización</button>
+                <button onclick="openSubscriptionModal()" class="hover:text-white transition-colors">Planes y Precios</button>
+                <span>Catálogo Libre de Derechos (Blender Open Movies / Google Cloud)</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL 1: REPRODUCTOR DE VIDEO + MONETIZACIÓN ==================== -->
+    <div id="player-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-md p-2 sm:p-6 overflow-y-auto">
+        <div class="relative w-full max-w-5xl bg-brand-900 border border-white/15 rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl my-auto">
+            
+            <!-- Cabecera del Reproductor -->
+            <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 bg-brand-950 border-b border-white/10">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span id="player-badge" class="px-2.5 py-0.5 rounded text-[11px] font-bold uppercase shrink-0 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        Gratis
+                    </span>
+                    <h3 id="player-title" class="font-display font-bold text-base sm:text-lg text-white truncate">
+                        Título de la película
+                    </h3>
+                </div>
+                <button onclick="closePlayerModal()" aria-label="Cerrar reproductor" class="w-9 h-9 rounded-full bg-white/10 hover:bg-brand-accent text-white flex items-center justify-center transition-colors shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Contenedor de Video HTML5 -->
+            <div class="relative bg-black aspect-video w-full group">
+                <video 
+                    id="video-element" 
+                    class="w-full h-full object-contain" 
+                    controls 
+                    playsinline
+                    preload="metadata"
+                >
+                    Tu navegador no soporta reproducción de video HTML5.
+                </video>
+
+                <!-- Overlay de Pre-Roll Ad (Simulación de anuncio antes de reproducir para usuarios gratuitos) -->
+                <div id="preroll-ad-overlay" class="hidden absolute inset-0 bg-brand-950/95 z-20 flex flex-col items-center justify-center p-6 text-center">
+                    <div class="max-w-md space-y-4">
+                        <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold uppercase tracking-wider">
+                            Anuncio Patrocinado • Monetización Activa
+                        </span>
+                        <h4 class="font-display text-xl sm:text-2xl font-extrabold text-white">
+                            Este anuncio financia el cine independiente
+                        </h4>
+                        <p class="text-xs sm:text-sm text-gray-300">
+                            Como creador de la plataforma, aquí generas ingresos por CPM (impresiones) o CPC antes de iniciar la reproducción.
+                        </p>
+                        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                            <button id="skip-ad-btn" onclick="skipPreRollAd()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-white text-gray-950 font-bold text-sm hover:bg-gray-200 transition-colors">
+                                Saltar anuncio y ver película
+                            </button>
+                            <button onclick="closePlayerModal(); openSubscriptionModal();" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 font-semibold text-sm hover:bg-amber-500/30 transition-colors">
+                                Quitar anuncios (Premium)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controles adicionales: Selector de Calidad, Calificación con Estrellas y Sinopsis -->
+            <div class="p-4 sm:p-6 space-y-5">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-white/10">
+                    <!-- Metadatos y Estrellas Interactivas -->
+                    <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2 text-xs text-gray-400">
+                            <span id="player-meta">2024 • Ciencia Ficción • 15 min</span>
+                            <span>•</span>
+                            <span class="text-emerald-400 font-medium">Audio Original / Subtítulos ES</span>
+                        </div>
+                        
+                        <!-- Calificación interactiva -->
+                        <div class="flex items-center gap-3 pt-1">
+                            <span class="text-xs font-medium text-gray-300">Tu calificación:</span>
+                            <div id="player-star-rating" class="flex items-center gap-1 text-lg">
+                                <!-- Estrellas renderizadas por JS -->
+                            </div>
+                            <span id="player-rating-label" class="text-xs text-amber-400 font-semibold"></span>
+                        </div>
+                    </div>
+
+                    <!-- Selector de Calidad y Mi Lista -->
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="flex items-center gap-2 bg-brand-800 border border-white/10 rounded-xl px-3 py-2">
+                            <i class="fa-solid fa-sliders text-gray-400 text-xs"></i>
+                            <label for="quality-select" class="text-xs text-gray-400">Calidad:</label>
+                            <select id="quality-select" onchange="changeVideoQuality(this.value)" class="bg-transparent text-xs font-bold text-white outline-none cursor-pointer">
+                                <option value="1080p" class="bg-brand-900">1080p Full HD</option>
+                                <option value="720p" class="bg-brand-900" selected>720p HD</option>
+                                <option value="480p" class="bg-brand-900">480p Ahorro Datos</option>
+                            </select>
+                        </div>
+
+                        <button id="player-mylist-btn" onclick="toggleCurrentPlayerMovieList()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white flex items-center gap-2 transition-colors">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Mi lista</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sinopsis -->
+                <p id="player-synopsis" class="text-sm text-gray-300 leading-relaxed">
+                    Sinopsis detallada del título seleccionado.
+                </p>
+
+                <!-- SIMULACIÓN DE BANNER PUBLICITARIO INTEGRADO DEBAJO DEL REPRODUCTOR -->
+                <div id="player-ad-slot" class="rounded-xl bg-gradient-to-r from-slate-900 via-brand-800 to-slate-900 border border-amber-500/30 p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                            <i class="fa-solid fa-rectangle-ad text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">
+                                    Banner Display 728x90 (Simulado)
+                                </span>
+                                <span class="text-xs text-emerald-400 font-semibold">+$0.02 USD por impresión</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-gray-200 mt-1">
+                                Espacio publicitario integrado debajo del reproductor. Los usuarios gratuitos ven este banner mientras disfrutan el video.
+                            </p>
+                        </div>
+                    </div>
+                    <button onclick="closePlayerModal(); openSubscriptionModal();" class="shrink-0 px-4 py-2.5 rounded-xl btn-premium-glow text-gray-950 font-bold text-xs shadow-md hover:opacity-95 transition-all">
+                        Quitar anuncios / Hazte Premium
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: SUSCRIPCIÓN Y FLUJO DE MONETIZACIÓN ==================== -->
+    <div id="subscription-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4 overflow-y-auto">
+        <div class="relative w-full max-w-3xl bg-brand-900 border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl my-auto">
+            <button onclick="closeSubscriptionModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/10 hover:bg-brand-accent text-white flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center max-w-xl mx-auto mb-8">
+                <span class="px-3 py-1 rounded-full bg-brand-accent/20 text-brand-accent text-xs font-bold uppercase tracking-wider">
+                    Modelo de Negocio Híbrido (AVOD + SVOD)
+                </span>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-3">
+                    Elige tu experiencia en CineNova
+                </h2>
+                <p class="text-xs sm:text-sm text-gray-400 mt-2">
+                    Cambia entre planes al instante para probar cómo funciona la monetización por publicidad frente a suscripción directa.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Plan Gratuito (Monetizado por Anuncios) -->
+                <div id="plan-card-free" class="rounded-2xl bg-brand-800/80 border-2 border-white/10 p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display font-bold text-xl text-white">Plan Gratuito</h3>
+                            <span class="px-2.5 py-1 rounded-full bg-gray-700 text-gray-300 text-xs font-semibold">Con Anuncios</span>
+                        </div>
+                        <div class="mt-4 flex items-baseline gap-1">
+                            <span class="text-3xl font-extrabold text-white">$0</span>
+                            <span class="text-xs text-gray-400">/ mes</span>
+                        </div>
+                        <p class="text-xs text-emerald-400 mt-1 font-medium">
+                            *La plataforma gana dinero mediante banners y pre-roll ads.
+                        </p>
+                        <ul class="mt-5 space-y-3 text-xs sm:text-sm text-gray-300">
+                            <li class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-check text-emerald-400"></i>
+                                <span>Acceso a películas y cortos etiquetados como <strong>Gratis</strong></span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-check text-emerald-400"></i>
+                                <span>Calidad HD hasta 720p</span>
+                            </li>
+                            <li class="flex items-center gap-2.5 text-amber-300">
+                                <i class="fa-solid fa-rectangle-ad"></i>
+                                <span>Incluye anuncios antes y debajo del reproductor</span>
+                            </li>
+                            <li class="flex items-center gap-2.5 text-gray-500">
+                                <i class="fa-solid fa-lock"></i>
+                                <span>Estrenos exclusivos Premium bloqueados</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <button onclick="setSubscriptionPlan(false)" id="select-free-btn" class="mt-6 w-full py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-sm transition-colors">
+                        Plan Actual (Gratuito)
+                    </button>
+                </div>
+
+                <!-- Plan Premium (Monetizado por Suscripción) -->
+                <div id="plan-card-premium" class="rounded-2xl bg-gradient-to-b from-amber-500/15 to-brand-800 border-2 border-amber-500/60 p-6 flex flex-col justify-between relative">
+                    <span class="absolute -top-3 right-5 px-3 py-0.5 rounded-full bg-amber-500 text-gray-950 text-[11px] font-extrabold uppercase">
+                        Recomendado
+                    </span>
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display font-bold text-xl text-white">CineNova Premium</h3>
+                            <i class="fa-solid fa-crown text-amber-400 text-lg"></i>
+                        </div>
+                        <div class="mt-4 flex items-baseline gap-1">
+                            <span class="text-3xl font-extrabold text-white">$4.99</span>
+                            <span class="text-xs text-gray-300">USD / mes</span>
+                        </div>
+                        <p class="text-xs text-amber-300 mt-1 font-medium">
+                            *La plataforma gana ingresos recurrentes directos vía Stripe/Mercado Pago.
+                        </p>
+                        <ul class="mt-5 space-y-3 text-xs sm:text-sm text-gray-200">
+                            <li class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-check text-amber-400"></i>
+                                <span><strong>Cero anuncios:</strong> elimina banners y cortes</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-check text-amber-400"></i>
+                                <span>Desbloquea todo el catálogo <strong>Premium</strong></span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-check text-amber-400"></i>
+                                <span>Reproducción máxima en 1080p / 4K Ultra HD</span>
+                            </li>
+                            <li class="flex items-center gap-2.5">
+                                <i class="fa-solid fa-check text-amber-400"></i>
+                                <span>Apoyo directo a cineastas independientes</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <button onclick="setSubscriptionPlan(true)" id="select-premium-btn" class="mt-6 w-full py-3 rounded-xl btn-premium-glow text-gray-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 transition-all">
+                        Activar Modo Premium (Simulación)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: PANEL SIMULADOR DE INGRESOS DEL CREADOR ==================== -->
+    <div id="creator-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4 overflow-y-auto">
+        <div class="relative w-full max-w-2xl bg-brand-900 border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl my-auto">
+            <button onclick="closeMonetizationInfo()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-white/10 hover:bg-brand-accent text-white flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                    <i class="fa-solid fa-sack-dollar text-lg"></i>
+                </div>
+                <div>
+                    <h3 class="font-display font-bold text-xl text-white">Simulador de Ingresos del Sitio</h3>
+                    <p class="text-xs text-gray-400">Métricas en tiempo real de tu sesión actual en esta demo</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
+                <div class="p-4 rounded-2xl bg-brand-800 border border-white/10">
+                    <span class="text-xs text-gray-400">Reproducciones</span>
+                    <p id="stat-views" class="text-2xl font-extrabold text-white mt-1">0</p>
+                    <span class="text-[11px] text-emerald-400">Videos iniciados</span>
+                </div>
+                <div class="p-4 rounded-2xl bg-brand-800 border border-white/10">
+                    <span class="text-xs text-gray-400">Impresiones de Anuncios</span>
+                    <p id="stat-ads" class="text-2xl font-extrabold text-amber-400 mt-1">0</p>
+                    <span class="text-[11px] text-gray-400">Banners + Pre-roll</span>
+                </div>
+                <div class="p-4 rounded-2xl bg-brand-800 border border-white/10">
+                    <span class="text-xs text-gray-400">Ingreso Estimado</span>
+                    <p id="stat-revenue" class="text-2xl font-extrabold text-emerald-400 mt-1">$0.00</p>
+                    <span class="text-[11px] text-gray-400">Ads + Suscripción</span>
+                </div>
+            </div>
+
+            <div class="space-y-3 text-xs sm:text-sm text-gray-300 bg-brand-950/70 p-4 rounded-2xl border border-white/5">
+                <h4 class="font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info text-brand-accent"></i>
+                    ¿Cómo llevar esta web a producción y cobrar?
+                </h4>
+                <p>1. <strong>Alojamiento de video:</strong> Conecta tus archivos MP4/HLS a un CDN económico como <em>Bunny.net Stream</em> o <em>Cloudflare Stream</em> para evitar costos altos de ancho de banda.</p>
+                <p>2. <strong>Redes de anuncios:</strong> Inserta tu código de <em>Google AdSense</em>, <em>Ezoic</em> o <em>Adsterra</em> en los contenedores de banners y antes del reproductor (VAST/IMA).</p>
+                <p>3. <strong>Cobro de suscripciones:</strong> Integra <em>Stripe</em> o <em>Mercado Pago</em> en el botón "Hazte Premium" para desbloquear automáticamente las películas marcadas como Premium.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== NOTIFICACIÓN TOAST FLOTANTE ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== LÓGICA JAVASCRIPT ==================== -->
+    <script>
+        // 1. BASE DE DATOS DEL CATÁLOGO (Videos reales libres de derechos de Blender Foundation / Google Cloud Storage)
+        const MOVIES_DATA = [
+            {
+                id: 'tears-of-steel',
+                title: 'Tears of Steel',
+                year: 2024,
+                duration: '12 min',
+                genre: 'Ciencia Ficción',
+                category: 'Ciencia Ficción y Futuro',
+                rating: 4.9,
+                isPremium: false,
+                quality: '4K',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
+                synopsis: 'En una Ámsterdam futurista dominada por robots biomecánicos, un grupo de soldados y científicos intenta recrear un momento decisivo del pasado para salvar la civilización.',
+                palette: ['#1e1b4b', '#e11d48', '#38bdf8'],
+                icon: 'fa-robot'
+            },
+            {
+                id: 'sintel',
+                title: 'Sintel: La Búsqueda del Dragón',
+                year: 2023,
+                duration: '15 min',
+                genre: 'Acción',
+                category: 'Acción y Aventura Épica',
+                rating: 4.8,
+                isPremium: false,
+                quality: 'HD',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4',
+                synopsis: 'Una joven guerrera llamada Sintel emprende un peligroso viaje a través de tierras heladas y montañas hostiles para rescatar a Scales, el pequeño dragón que crió como su único amigo.',
+                palette: ['#450a0a', '#ea580c', '#fbbf24'],
+                icon: 'fa-dragon'
+            },
+            {
+                id: 'big-buck-bunny',
+                title: 'Big Buck Bunny',
+                year: 2023,
+                duration: '10 min',
+                genre: 'Independiente',
+                category: 'Cine Independiente y Animación',
+                rating: 4.7,
+                isPremium: false,
+                quality: 'HD',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+                synopsis: 'Un bondadoso y gigante conejo del bosque ve interrumpida su tranquila mañana por tres roedores abusivos. Cuando cruzan la línea, decide preparar una ingeniosa venganza.',
+                palette: ['#064e3b', '#10b981', '#a3e635'],
+                icon: 'fa-tree'
+            },
+            {
+                id: 'elephants-dream',
+                title: 'Elephants Dream',
+                year: 2022,
+                duration: '11 min',
+                genre: 'Ciencia Ficción',
+                category: 'Ciencia Ficción y Futuro',
+                rating: 4.5,
+                isPremium: true,
+                quality: '4K',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
+                synopsis: 'Proog y Emo exploran un mundo surrealista y mecánico infinito donde cada habitación es una maquinaria viva que responde a sus miedos y pensamientos.',
+                palette: ['#172554', '#6366f1', '#c084fc'],
+                icon: 'fa-gears'
+            },
+            {
+                id: 'for-bigger-blazes',
+                title: 'Horizontes de Fuego',
+                year: 2024,
+                duration: '08 min',
+                genre: 'Documental',
+                category: 'Documentales y Naturaleza',
+                rating: 4.6,
+                isPremium: false,
+                quality: 'HD',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+                synopsis: 'Un recorrido visual de alto impacto sobre el poder de la energía, la fotografía en alta definición y la cinematografía digital moderna.',
+                palette: ['#431407', '#dc2626', '#f97316'],
+                icon: 'fa-fire'
+            },
+            {
+                id: 'for-bigger-escapes',
+                title: 'Escape Nocturno',
+                year: 2024,
+                duration: '09 min',
+                genre: 'Terror',
+                category: 'Suspenso y Terror Psicológico',
+                rating: 4.4,
+                isPremium: true,
+                quality: '4K',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+                synopsis: 'Cuando las luces de la ciudad se apagan, una presencia inexplicable obliga a los protagonistas a cruzar un túnel sin retorno antes del amanecer.',
+                palette: ['#090d16', '#7f1d1d', '#94a3b8'],
+                icon: 'fa-ghost'
+            },
+            {
+                id: 'for-bigger-fun',
+                title: 'Crónicas Urbanas',
+                year: 2023,
+                duration: '14 min',
+                genre: 'Independiente',
+                category: 'Cine Independiente y Animación',
+                rating: 4.3,
+                isPremium: false,
+                quality: 'HD',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
+                synopsis: 'Historias cruzadas de creadores digitales, músicos callejeros y cineastas independientes que transforman su ciudad en un set de grabación.',
+                palette: ['#311042', '#d946ef', '#38bdf8'],
+                icon: 'fa-film'
+            },
+            {
+                id: 'for-bigger-joy',
+                title: 'Expedición Polar',
+                year: 2025,
+                duration: '18 min',
+                genre: 'Documental',
+                category: 'Documentales y Naturaleza',
+                rating: 4.8,
+                isPremium: true,
+                quality: '4K',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4',
+                synopsis: 'Documental grabado en condiciones extremas que sigue a un equipo de exploradores registrando paisajes vírgenes y fenómenos atmosféricos únicos.',
+                palette: ['#082f49', '#0284c7', '#7dd3fc'],
+                icon: 'fa-mountain'
+            },
+            {
+                id: 'for-bigger-meltdowns',
+                title: 'Código Rojo: El Último Reactor',
+                year: 2025,
+                duration: '16 min',
+                genre: 'Acción',
+                category: 'Acción y Aventura Épica',
+                rating: 4.7,
+                isPremium: true,
+                quality: '4K',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4',
+                synopsis: 'Una falla crítica en una estación subterránea desata una carrera contra el reloj donde cada segundo define la supervivencia del equipo.',
+                palette: ['#3f1111', '#e11d48', '#f59e0b'],
+                icon: 'fa-radiation'
+            },
+            {
+                id: 'subaru-outback',
+                title: 'Sombras en la Carretera',
+                year: 2023,
+                duration: '13 min',
+                genre: 'Terror',
+                category: 'Suspenso y Terror Psicológico',
+                rating: 4.5,
+                isPremium: false,
+                quality: 'HD',
+                videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4',
+                synopsis: 'Un viaje solitario por caminos rurales sin señal telefónica se convierte en una pesadilla cuando la carretera parece repetirse una y otra vez.',
+                palette: ['#111827', '#4b5563', '#ef4444'],
+                icon: 'fa-car-burst'
+            }
+        ];
+
+        const GENRES = ['Todos', 'Ciencia Ficción', 'Terror', 'Documental', 'Acción', 'Independiente'];
+
+        // 2. ESTADO DE LA APLICACIÓN (Persistente en localStorage)
+        let appState = {
+            selectedGenre: 'Todos',
+            searchQuery: '',
+            viewMode: 'catalog', // 'catalog' | 'mylist'
+            myList: JSON.parse(localStorage.getItem('cinenova_mylist') || '["sintel"]'),
+            userRatings: JSON.parse(localStorage.getItem('cinenova_ratings') || '{}'),
+            isPremium: JSON.parse(localStorage.getItem('cinenova_premium') || 'false'),
+            currentMovieId: null,
+            stats: {
+                views: 0,
+                adImpressions: 1, // Banner inicial superior
+                revenue: 0.02
+            }
+        };
+
+        // 3. INICIALIZACIÓN
+        document.addEventListener('DOMContentLoaded', () => {
+            renderGenreFilters();
+            updateAccountUI();
+            updateMyListBadges();
+            renderCatalog();
+
+            // Evento de búsqueda en tiempo real
+            const searchInput = document.getElementById('search-input');
+            const clearBtn = document.getElementById('clear-search');
+            
+            searchInput.addEventListener('input', (e) => {
+                appState.searchQuery = e.target.value.trim();
+                clearBtn.classList.toggle('hidden', appState.searchQuery.length === 0);
+                renderCatalog();
+            });
+        });
+
+        // 4. GENERADOR DE PORTADAS SVG ARTÍSTICAS PARA CADA PELÍCULA
+        function generatePosterSVG(movie) {
+            const [c1, c2, c3] = movie.palette;
+            const uid = movie.id;
+            return `
+                <svg class="w-full h-full object-cover" viewBox="0 0 320 440" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="bg-${uid}" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="${c1}"/>
+                            <stop offset="55%" stop-color="#0b0e17"/>
+                            <stop offset="100%" stop-color="${c2}" stop-opacity="0.7"/>
+                        </linearGradient>
+                        <radialGradient id="orb-${uid}" cx="70%" cy="28%" r="55%">
+                            <stop offset="0%" stop-color="${c3}" stop-opacity="0.55"/>
+                            <stop offset="100%" stop-color="${c1}" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <rect width="320" height="440" fill="url(#bg-${uid})"/>
+                    <rect width="320" height="440" fill="url(#orb-${uid})"/>
+                    <!-- Elementos geométricos cinematográficos -->
+                    <circle cx="220" cy="125" r="85" fill="none" stroke="${c3}" stroke-opacity="0.35" stroke-width="1.5"/>
+                    <circle cx="220" cy="125" r="55" fill="${c2}" fill-opacity="0.22"/>
+                    <path d="M0 320 Q 160 250 320 340 L 320 440 L 0 440 Z" fill="#07080c" fill-opacity="0.75"/>
+                    <line x1="24" y1="30" x2="90" y2="30" stroke="${c3}" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+                </svg>
+            `;
+        }
+
+        // 5. RENDERIZADO DE FILTROS DE GÉNERO
+        function renderGenreFilters() {
+            const container = document.getElementById('genre-filters');
+            container.innerHTML = GENRES.map(genre => {
+                const isActive = appState.selectedGenre === genre;
+                return `
+                    <button 
+                        onclick="selectGenre('${genre}')"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+                            isActive 
+                            ? 'bg-brand-accent text-white shadow-md shadow-brand-accent/30' 
+                            : 'bg-brand-800/80 text-gray-300 hover:bg-brand-700 hover:text-white border border-white/5'
+                        }"
+                    >
+                        ${genre}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectGenre(genre) {
+            appState.selectedGenre = genre;
+            appState.viewMode = 'catalog';
+            updateNavTabs();
+            renderGenreFilters();
+            renderCatalog();
+        }
+
+        function setViewMode(mode) {
+            appState.viewMode = mode;
+            updateNavTabs();
+            renderCatalog();
+        }
+
+        function updateNavTabs() {
+            const navCatalog = document.getElementById('nav-catalog');
+            const navMyList = document.getElementById('nav-mylist');
+            if (appState.viewMode === 'catalog') {
+                navCatalog.className = 'text-white hover:text-brand-accent transition-colors py-1 border-b-2 border-brand-accent';
+                navMyList.className = 'text-gray-400 hover:text-white transition-colors py-1 border-b-2 border-transparent flex items-center gap-1.5';
+            } else {
+                navCatalog.className = 'text-gray-400 hover:text-white transition-colors py-1 border-b-2 border-transparent';
+                navMyList.className = 'text-white hover:text-brand-accent transition-colors py-1 border-b-2 border-brand-accent flex items-center gap-1.5';
+            }
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            appState.searchQuery = '';
+            document.getElementById('clear-search').classList.add('hidden');
+            renderCatalog();
+        }
+
+        function resetFilters() {
+            appState.selectedGenre = 'Todos';
+            appState.viewMode = 'catalog';
+            clearSearch();
+            updateNavTabs();
+            renderGenreFilters();
+            renderCatalog();
+        }
+
+        // 6. RENDERIZADO DEL CATÁLOGO (POR CATEGORÍAS O RESULTADOS FILTRADOS)
+        function renderCatalog() {
+            const container = document.getElementById('catalog-container');
+            const heroSection = document.getElementById('hero-section');
+
+            // Filtrar películas según búsqueda, género o vista "Mi Lista"
+            let filtered = MOVIES_DATA.filter(movie => {
+                const matchesSearch = movie.title.toLowerCase().includes(appState.searchQuery.toLowerCase()) ||
+                                      movie.genre.toLowerCase().includes(appState.searchQuery.toLowerCase()) ||
+                                      movie.synopsis.toLowerCase().includes(appState.searchQuery.toLowerCase());
+                const matchesGenre = appState.selectedGenre === 'Todos' || movie.genre === appState.selectedGenre;
+                const matchesList = appState.viewMode === 'mylist' ? appState.myList.includes(movie.id) : true;
+                return matchesSearch && matchesGenre && matchesList;
+            });
+
+            // Ocultar Hero si el usuario está buscando o viendo "Mi Lista"
+            const isFiltering = appState.searchQuery !== '' || appState.selectedGenre !== 'Todos' || appState.viewMode === 'mylist';
+            heroSection.classList.toggle('hidden', isFiltering);
+
+            // Si no hay resultados
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-20 bg-brand-900/60 border border-white/10 rounded-3xl px-4">
+                        <div class="w-16 h-16 rounded-2xl bg-brand-800 flex items-center justify-center mx-auto mb-4 text-gray-400 text-2xl">
+                            <i class="fa-solid ${appState.viewMode === 'mylist' ? 'fa-bookmark' : 'fa-film'}"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-white">
+                            ${appState.viewMode === 'mylist' ? 'Tu lista está vacía' : 'No encontramos títulos con ese filtro'}
+                        </h3>
+                        <p class="text-sm text-gray-400 mt-2 max-w-md mx-auto">
+                            ${appState.viewMode === 'mylist' 
+                                ? 'Guarda tus películas y cortometrajes favoritos haciendo clic en "+ Mi lista" para verlos más tarde.' 
+                                : 'Intenta buscar con otra palabra clave o selecciona otro género.'}
+                        </p>
+                        <button onclick="resetFilters()" class="mt-6 px-5 py-2.5 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-white text-sm font-bold transition-colors">
+                            Explorar todo el catálogo
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            // Si está filtrando o en "Mi Lista", mostrar cuadrícula unificada
+            if (isFiltering) {
+                const sectionTitle = appState.viewMode === 'mylist' 
+                    ? `Mi Lista Guardada (${filtered.length})` 
+                    : `Resultados (${filtered.length})`;
+
+                container.innerHTML = `
+                    <section>
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="font-display text-xl sm:text-2xl font-bold text-white">${sectionTitle}</h2>
+                            ${appState.selectedGenre !== 'Todos' || appState.searchQuery ? `
+                                <button onclick="resetFilters()" class="text-xs text-brand-accent hover:underline font-semibold">
+                                    Limpiar filtros
+                                </button>
+                            ` : ''}
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+                            ${filtered.map(movie => createMovieCardHTML(movie)).join('')}
+                        </div>
+                    </section>
+                `;
+                return;
+            }
+
+            // Vista principal: Organizada en filas por categoría
+            const categories = [...new Set(MOVIES_DATA.map(m => m.category))];
+            container.innerHTML = categories.map(category => {
+                const categoryMovies = MOVIES_DATA.filter(m => m.category === category);
+                return `
+                    <section class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-display text-lg sm:text-2xl font-bold text-white flex items-center gap-2.5">
+                                <span class="w-1.5 h-6 rounded-full bg-brand-accent inline-block"></span>
+                                ${category}
+                            </h2>
+                            <span class="text-xs text-gray-400 hidden sm:inline">${categoryMovies.length} títulos disponibles</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6">
+                            ${categoryMovies.map(movie => createMovieCardHTML(movie)).join('')}
+                        </div>
+                    </section>
+                `;
+            }).join('');
+        }
+
+        // 7. TARJETA INDIVIDUAL DE PELÍCULA
+        function createMovieCardHTML(movie) {
+            const inList = appState.myList.includes(movie.id);
+            const userStar = appState.userRatings[movie.id];
+            const displayRating = userStar ? `${userStar}.0 ★` : movie.rating.toFixed(1);
+
+            return `
+                <article class="movie-card group relative rounded-2xl bg-brand-900 border border-white/10 overflow-hidden flex flex-col justify-between">
+                    <!-- Portada artística -->
+                    <div onclick="playMovieById('${movie.id}')" class="relative aspect-[3/4] w-full overflow-hidden cursor-pointer bg-brand-800">
+                        ${generatePosterSVG(movie)}
+
+                        <!-- Icono central ilustrativo -->
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <div class="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white/90 text-2xl group-hover:scale-110 transition-transform duration-300 shadow-xl">
+                                <i class="fa-solid ${movie.icon}"></i>
+                            </div>
+                        </div>
+
+                        <!-- Etiquetas superiores: Gratis / Premium y Calidad -->
+                        <div class="absolute top-3 inset-x-3 flex items-center justify-between gap-1.5 z-10">
+                            ${movie.isPremium ? `
+                                <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-gray-950 text-[10px] font-extrabold uppercase tracking-wider shadow-md flex items-center gap-1">
+                                    <i class="fa-solid fa-crown text-[9px]"></i> Premium
+                                </span>
+                            ` : `
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/90 text-gray-950 text-[10px] font-extrabold uppercase tracking-wider shadow-md">
+                                    Gratis
+                                </span>
+                            `}
+                            <span class="px-2 py-0.5 rounded-md bg-black/65 backdrop-blur-sm border border-white/15 text-gray-200 text-[10px] font-bold">
+                                ${movie.quality}
+                            </span>
+                        </div>
+
+                        <!-- Overlay al pasar el cursor -->
+                        <div class="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-full bg-brand-accent text-white flex items-center justify-center shadow-lg shadow-brand-accent/50 transform scale-90 group-hover:scale-100 transition-transform">
+                                <i class="fa-solid fa-play ml-0.5"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Información de la tarjeta -->
+                    <div class="p-3.5 flex-1 flex flex-col justify-between space-y-2.5 bg-brand-900">
+                        <div>
+                            <h3 onclick="playMovieById('${movie.id}')" class="font-display font-bold text-sm sm:text-base text-white group-hover:text-brand-accent transition-colors line-clamp-1 cursor-pointer">
+                                ${movie.title}
+                            </h3>
+                            <div class="flex items-center justify-between text-[11px] text-gray-400 mt-1">
+                                <span>${movie.year} • ${movie.duration}</span>
+                                <span class="text-amber-400 font-bold flex items-center gap-1">
+                                    <i class="fa-solid fa-star text-[10px]"></i> ${displayRating}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2 border-t border-white/5">
+                            <span class="text-[11px] text-gray-400 truncate max-w-[110px]">${movie.genre}</span>
+                            <button 
+                                onclick="toggleMyList('${movie.id}'); event.stopPropagation();" 
+                                title="${inList ? 'Quitar de Mi Lista' : 'Añadir a Mi Lista'}"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors flex items-center gap-1 ${
+                                    inList 
+                                    ? 'bg-brand-accent/20 text-brand-accent border border-brand-accent/40' 
+                                    : 'bg-white/5 hover:bg-white/15 text-gray-300'
+                                }"
+                            >
+                                <i class="fa-solid ${inList ? 'fa-check' : 'fa-plus'}"></i>
+                                <span>${inList ? 'En lista' : 'Lista'}</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        // 8. REPRODUCTOR MODAL Y FLUJO DE MONETIZACIÓN
+        function playMovieById(movieId) {
+            const movie = MOVIES_DATA.find(m => m.id === movieId);
+            if (!movie) return;
+
+            // Verificar si el título es Premium y el usuario tiene plan gratuito
+            if (movie.isPremium && !appState.isPremium) {
+                showToast(`"${movie.title}" es exclusivo para miembros Premium. ¡Activa la prueba gratuita en el modal!`, 'warning');
+                openSubscriptionModal();
+                return;
+            }
+
+            appState.currentMovieId = movieId;
+            appState.stats.views += 1;
+
+            // Actualizar datos del modal reproductor
+            document.getElementById('player-title').textContent = movie.title;
+            document.getElementById('player-meta').textContent = `${movie.year} • ${movie.genre} • ${movie.duration} • Calidad ${movie.quality}`;
+            document.getElementById('player-synopsis').textContent = movie.synopsis;
+
+            const badge = document.getElementById('player-badge');
+            if (movie.isPremium) {
+                badge.textContent = 'Premium 4K';
+                badge.className = 'px-2.5 py-0.5 rounded text-[11px] font-bold uppercase shrink-0 bg-amber-500 text-gray-950';
+            } else {
+                badge.textContent = 'Gratis';
+                badge.className = 'px-2.5 py-0.5 rounded text-[11px] font-bold uppercase shrink-0 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+            }
+
+            // Configurar botón de Mi Lista dentro del reproductor
+            updatePlayerMyListButton();
+            renderPlayerStars(movieId);
+
+            // Cargar URL del video HTML5
+            const videoEl = document.getElementById('video-element');
+            videoEl.src = movie.videoUrl;
+
+            // Lógica de monetización: Mostrar u ocultar anuncios según el plan del usuario
+            const prerollOverlay = document.getElementById('preroll-ad-overlay');
+            const bottomAdSlot = document.getElementById('player-ad-slot');
+
+            if (appState.isPremium) {
+                // Usuario Premium: Sin anuncios, reproducción inmediata
+                prerollOverlay.classList.add('hidden');
+                bottomAdSlot.classList.add('hidden');
+                videoEl.play().catch(() => {});
+            } else {
+                // Usuario Gratuito: Mostrar anuncio Pre-roll y Banner inferior
+                prerollOverlay.classList.remove('hidden');
+                bottomAdSlot.classList.remove('hidden');
+                appState.stats.adImpressions += 2; // 1 Pre-roll + 1 Banner display
+                appState.stats.revenue += 0.05;
+            }
+
+            updateStatsUI();
+
+            // Mostrar Modal
+            const modal = document.getElementById('player-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function skipPreRollAd() {
+            document.getElementById('preroll-ad-overlay').classList.add('hidden');
+            const videoEl = document.getElementById('video-element');
+            videoEl.play().catch(() => {});
+        }
+
+        function closePlayerModal() {
+            const modal = document.getElementById('player-modal');
+            const videoEl = document.getElementById('video-element');
+            videoEl.pause();
+            videoEl.removeAttribute('src');
+            videoEl.load();
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function changeVideoQuality(quality) {
+            const videoEl = document.getElementById('video-element');
+            const currentTime = videoEl.currentTime;
+            const wasPaused = videoEl.paused;
+            
+            showToast(`Cambiando resolución a ${quality}...`, 'info');
+            setTimeout(() => {
+                videoEl.currentTime = currentTime;
+                if (!wasPaused) videoEl.play().catch(() => {});
+            }, 300);
+        }
+
+        // 9. SISTEMA DE CALIFICACIÓN CON ESTRELLAS
+        function renderPlayerStars(movieId) {
+            const container = document.getElementById('player-star-rating');
+            const label = document.getElementById('player-rating-label');
+            const currentRating = appState.userRatings[movieId] || 0;
+
+            label.textContent = currentRating > 0 ? `(${currentRating}/5)` : 'Haz clic para puntuar';
+
+            container.innerHTML = [1, 2, 3, 4, 5].map(star => `
+                <button 
+                    onclick="rateMovie('${movieId}', ${star})"
+                    class="transition-transform hover:scale-125 focus:outline-none ${star <= currentRating ? 'text-amber-400' : 'text-gray-600 hover:text-amber-300'}"
+                    aria-label="Calificar con ${star} estrellas"
+                >
+                    <i class="fa-solid fa-star"></i>
+                </button>
+            `).join('');
+        }
+
+        function rateMovie(movieId, stars) {
+            appState.userRatings[movieId] = stars;
+            localStorage.setItem('cinenova_ratings', JSON.stringify(appState.userRatings));
+            renderPlayerStars(movieId);
+            renderCatalog();
+            showToast(`¡Gracias! Calificaste este título con ${stars} estrellas.`, 'success');
+        }
+
+        // 10. GESTIÓN DE "MI LISTA"
+        function toggleMyList(movieId) {
+            const index = appState.myList.indexOf(movieId);
+            const movie = MOVIES_DATA.find(m => m.id === movieId);
+
+            if (index === -1) {
+                appState.myList.push(movieId);
+                showToast(`"${movie.title}" añadida a Mi Lista`, 'success');
+            } else {
+                appState.myList.splice(index, 1);
+                showToast(`"${movie.title}" eliminada de Mi Lista`, 'info');
+            }
+
+            localStorage.setItem('cinenova_mylist', JSON.stringify(appState.myList));
+            updateMyListBadges();
+            updateHeroMyListButton();
+            updatePlayerMyListButton();
+            renderCatalog();
+        }
+
+        function toggleCurrentPlayerMovieList() {
+            if (appState.currentMovieId) {
+                toggleMyList(appState.currentMovieId);
+            }
+        }
+
+        function updateMyListBadges() {
+            const count = appState.myList.length;
+            document.getElementById('mylist-badge').textContent = count;
+            document.getElementById('mylist-badge-mobile').textContent = count;
+            updateHeroMyListButton();
+        }
+
+        function updateHeroMyListButton() {
+            const btn = document.getElementById('hero-mylist-btn');
+            if (!btn) return;
+            const inList = appState.myList.includes('tears-of-steel');
+            btn.innerHTML = inList 
+                ? `<i class="fa-solid fa-check text-emerald-400"></i><span>En Mi Lista</span>`
+                : `<i class="fa-solid fa-plus"></i><span>Mi lista</span>`;
+        }
+
+        function updatePlayerMyListButton() {
+            const btn = document.getElementById('player-mylist-btn');
+            if (!btn || !appState.currentMovieId) return;
+            const inList = appState.myList.includes(appState.currentMovieId);
+            btn.innerHTML = inList 
+                ? `<i class="fa-solid fa-check text-emerald-400"></i><span>Guardada en Mi Lista</span>`
+                : `<i class="fa-solid fa-plus"></i><span>Mi lista</span>`;
+        }
+
+        // 11. GESTIÓN DE SUSCRIPCIÓN PREMIUM VS GRATUITO
+        function openSubscriptionModal() {
+            updateSubscriptionModalUI();
+            const modal = document.getElementById('subscription-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSubscriptionModal() {
+            const modal = document.getElementById('subscription-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setSubscriptionPlan(isPremium) {
+            appState.isPremium = isPremium;
+            localStorage.setItem('cinenova_premium', JSON.stringify(isPremium));
+
+            if (isPremium) {
+                appState.stats.revenue += 4.99;
+                showToast('¡Modo Premium activado! Anuncios eliminados y catálogo 4K desbloqueado.', 'success');
+            } else {
+                showToast('Has vuelto al Plan Gratuito con anuncios.', 'info');
+            }
+
+            updateAccountUI();
+            updateSubscriptionModalUI();
+            updateStatsUI();
+            closeSubscriptionModal();
+        }
+
+        function updateAccountUI() {
+            const btnText = document.getElementById('account-btn-text');
+            const topAdBanner = document.getElementById('top-ad-banner');
+
+            if (appState.isPremium) {
+                btnText.textContent = 'Miembro Premium';
+                topAdBanner.classList.add('hidden');
+            } else {
+                btnText.textContent = 'Hazte Premium';
+                topAdBanner.classList.remove('hidden');
+            }
+        }
+
+        function updateSubscriptionModalUI() {
+            const freeBtn = document.getElementById('select-free-btn');
+            const premBtn = document.getElementById('select-premium-btn');
+
+            if (appState.isPremium) {
+                freeBtn.textContent = 'Cambiar a Plan Gratuito';
+                premBtn.textContent = '✓ Plan Premium Activo';
+            } else {
+                freeBtn.textContent = '✓ Plan Actual (Gratuito)';
+                premBtn.textContent = 'Activar Modo Premium (Simulación)';
+            }
+        }
+
+        // 12. PANEL DE INGRESOS DEL CREADOR
+        function openMonetizationInfo() {
+            updateStatsUI();
+            const modal = document.getElementById('creator-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeMonetizationInfo() {
+            const modal = document.getElementById('creator-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateStatsUI() {
+            document.getElementById('stat-views').textContent = appState.stats.views;
+            document.getElementById('stat-ads').textContent = appState.stats.adImpressions;
+            document.getElementById('stat-revenue').textContent = `$${appState.stats.revenue.toFixed(2)}`;
+        }
+
+        // 13. SISTEMA DE NOTIFICACIONES TOAST (SIN ALERT)
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'border-emerald-500/50 bg-brand-900 text-emerald-300',
+                warning: 'border-amber-500/50 bg-brand-900 text-amber-300',
+                info: 'border-white/15 bg-brand-900 text-gray-200'
+            };
+
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                warning: 'fa-crown text-amber-400',
+                info: 'fa-circle-info text-brand-accent'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type]}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type]}"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        // Cerrar modales con tecla Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closePlayerModal();
+                closeSubscriptionModal();
+                closeMonetizationInfo();
+            }
+        });
+    </script>
+</body>
+</html>
